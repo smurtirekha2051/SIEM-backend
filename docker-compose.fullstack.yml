@@ -1,0 +1,19 @@
+# Full stack: PostgreSQL + API (docker-compose.yml) + web console.
+# Expects the frontend project next to this one:  ../soc-command-center-frontend
+#   docker compose -f docker-compose.fullstack.yml up -d --build
+# Add the console origin to CORS_ORIGINS in .env (for example http://localhost:3000).
+include:
+  - docker-compose.yml
+
+services:
+  web:
+    build:
+      context: ../soc-command-center-frontend
+      args:
+        # Baked into the browser bundle: the URL the *browser* uses to reach the API.
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000/api/v1}
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - api
+    restart: unless-stopped
